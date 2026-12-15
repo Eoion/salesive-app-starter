@@ -106,6 +106,24 @@ export function refreshToken(refresh_token) {
 }
 
 // Persist a token response onto the installation for a shop.
+// Which store and user a freshly issued token belongs to. The token response names
+// neither, so ask /app/context (granted to every installed app, no scope needed).
+export async function fetchTokenContext(accessToken) {
+    try {
+        const res = await fetch(`${config.apiBase}/api/v1/app/context`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!res.ok) return { shop: null, userId: null };
+        const data = (await res.json())?.data;
+        return {
+            shop: data?.store?.id ? String(data.store.id) : null,
+            userId: data?.user?.id ? String(data.user.id) : null,
+        };
+    } catch {
+        return { shop: null, userId: null };
+    }
+}
+
 export async function persistTokens(shop, tokens, extra = {}) {
     // Refresh 60s before the real expiry to avoid races.
     const expiresAt = Date.now() + (Number(tokens.expires_in || 3600) - 60) * 1000;
