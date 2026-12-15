@@ -16,7 +16,9 @@ import { config } from "./config.js";
 // SECURITY: an installation record holds the store-scoped app token — a secret.
 // This sample stores it as-is for clarity; encrypt it at rest before production.
 
-const PENDING_TTL_MS = 10 * 60 * 1000; // matches the auth-code TTL
+// How long a started install may take to come back. A new merchant signs up, sets
+// up a store and picks a plan before the callback, so ten minutes is too short.
+const PENDING_TTL_MS = 60 * 60 * 1000;
 
 // ── In-memory backend ───────────────────────────────────────────────────────
 function createMemoryStore() {
@@ -80,10 +82,13 @@ async function createMongoStore(uri) {
     try {
         const db = client.db(); // database name comes from the URI path
         const installs = db.collection("installations");
-        const pending = db.collection("pending_installs");
-        // Abandoned OAuth states self-destruct ~10 min after creation (Mongo's TTL
+        const pending = db.collection("pending_oauth_states");
+        // Abandoned OAuth states delete themselves after PENDING_TTL_MS (Mongo's TTL
         // sweep runs ~every 60s, so takePending still enforces the exact cutoff).
-        await pending.createIndex({ createdAt: 1 }, { expireAfterSeconds: 600 });
+        await pending.createIndex(
+            { createdAt: 1 },
+            { expireAfterSeconds: PENDING_TTL_MS / 1000 },
+        );
 
         return {
             kind: "mongodb",

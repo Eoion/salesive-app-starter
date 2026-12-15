@@ -34,7 +34,7 @@ export async function getDiscovery() {
     return discoveryCache;
 }
 
-export async function buildAuthorizeUrl({ codeChallenge, state }) {
+export async function buildAuthorizeUrl({ codeChallenge, state, prompt }) {
     const { authorization_endpoint } = await getDiscovery();
     const u = new URL(authorization_endpoint);
     u.searchParams.set("response_type", "code");
@@ -44,6 +44,8 @@ export async function buildAuthorizeUrl({ codeChallenge, state }) {
     u.searchParams.set("code_challenge", codeChallenge);
     u.searchParams.set("code_challenge_method", "S256");
     u.searchParams.set("state", state);
+    // "create" sends a visitor with no Salesive account to signup, not login.
+    if (prompt === "create") u.searchParams.set("prompt", "create");
     return u.toString();
 }
 

@@ -78,7 +78,7 @@ npm start                   # or: npm run preview  (build + start in one step)
 
 | Route | What it does |
 | --- | --- |
-| `GET /oauth/start?shop=` | Starts OAuth 2.1 + PKCE — redirects the merchant to the Salesive consent screen. |
+| `GET /oauth/start?shop=` | Starts OAuth 2.1 + PKCE: redirects the merchant to the Salesive consent screen. Add `?prompt=create` to use it as your signup link. |
 | `GET /oauth/callback` | Exchanges the code for an `app_` access + refresh token and stores the install (keyed by shop). |
 | `GET /api/me?shop=` | Tells the front end whether **this browser's session** is authenticated + its scopes (the `app_` token never leaves the server). |
 | `GET/POST/PUT/DELETE /api/notes` | Notes CRUD proxied to the Apps API. Every route runs `requireShop` first (shop from the session cookie, else `401`), then forwards to Salesive with the scoped token and pipes the envelope back. |

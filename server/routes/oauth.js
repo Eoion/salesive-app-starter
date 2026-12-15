@@ -12,6 +12,7 @@ import { setSessionCookie } from "../session.js";
 
 // OAuth 2.1 + PKCE install flow. Mounted at /oauth in server/routes/index.js, so:
 //   GET /oauth/start?shop=<id>   → begin the install (redirect to consent)
+//   GET /oauth/start?prompt=create → the same, as a "Sign up with Salesive" link
 //   GET /oauth/callback          → finish the install (exchange code for tokens)
 //
 // Note we deliberately do NOT use the path /install for the OAuth start: /install
@@ -30,7 +31,11 @@ router.get("/start", async (req, res, next) => {
         const { codeVerifier, codeChallenge } = createPkce();
         const state = randomState();
         await store.putPending(state, { shop, codeVerifier });
-        const url = await buildAuthorizeUrl({ codeChallenge, state });
+        const url = await buildAuthorizeUrl({
+            codeChallenge,
+            state,
+            prompt: req.query.prompt,
+        });
         res.redirect(url);
     } catch (err) {
         next(err);
