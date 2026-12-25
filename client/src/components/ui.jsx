@@ -1,212 +1,105 @@
-import { Link } from "react-router-dom";
-import { BackIcon } from "./icons.jsx";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { CircleAlert, LoaderCircle } from "lucide-react";
 
-// Shared, dependency-free UI primitives for the CRUD pages. Styling matches the
-// starter's Tailwind setup and the `salesive` brand palette (tailwind.config.js).
+export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
-export function cx(...parts) {
-    return parts.filter(Boolean).join(" ");
-}
+export const Spinner = ({ className = "h-4 w-4" }) => <LoaderCircle className={cx("animate-spin", className)} aria-hidden="true" />;
 
-// ── Layout / headings ─────────────────────────────────────────────────────────
-
-export function PageHeader({ title, subtitle, actions, back }) {
+// Keeps its width while busy, so nothing beside it jumps.
+export function Button({ variant = "secondary", busy = false, disabled, className, children, ...props }) {
     return (
-        <div className="mb-5">
-            {back && (
-                <Link
-                    to={back.to}
-                    className="mb-2 inline-flex items-center gap-1 text-xs font-medium leading-none text-gray-500 hover:text-gray-700"
-                >
-                    <BackIcon className="h-3.5 w-3.5 shrink-0" />
-                    {back.label || "Back"}
-                </Link>
+        <button type="button" className={cx(`btn-${variant}`, "relative", className)} disabled={disabled || busy} aria-busy={busy || undefined} {...props}>
+            <span className={cx("inline-flex items-center gap-1.5", busy && "opacity-0")}>{children}</span>
+            {busy && (
+                <span className="absolute inset-0 flex items-center justify-center">
+                    <Spinner />
+                </span>
             )}
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-                    {subtitle && (
-                        <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
-                    )}
-                </div>
-                {actions && <div className="flex items-center gap-2">{actions}</div>}
-            </div>
-        </div>
+        </button>
     );
 }
 
-export function Card({ children, className }) {
+export function IconButton({ label, className, children, ...props }) {
     return (
-        <div
-            className={cx(
-                "rounded-xl border border-gray-200 bg-white",
-                className,
-            )}
-        >
-            {children}
-        </div>
-    );
-}
-
-// ── Buttons ───────────────────────────────────────────────────────────────────
-
-const BTN_BASE =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-wood-600/40 disabled:cursor-not-allowed disabled:opacity-50";
-const BTN_VARIANT = {
-    primary: "bg-wood-600 text-white hover:bg-wood-700",
-    secondary:
-        "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
-    danger: "bg-red-600 text-white hover:bg-red-700",
-    ghost: "text-gray-600 hover:bg-gray-100",
-};
-const BTN_SIZE = {
-    sm: "px-2.5 py-1.5 text-xs",
-    md: "px-4 py-2",
-};
-
-export function Button({
-    variant = "primary",
-    size = "md",
-    loading = false,
-    className,
-    children,
-    to,
-    type = "button",
-    disabled,
-    ...props
-}) {
-    const cls = cx(BTN_BASE, BTN_VARIANT[variant], BTN_SIZE[size], className);
-    if (to) {
-        return (
-            <Link to={to} className={cls} {...props}>
-                {children}
-            </Link>
-        );
-    }
-    return (
-        <button
-            type={type}
-            className={cls}
-            disabled={disabled || loading}
-            {...props}
-        >
-            {loading && <Spinner className="h-3.5 w-3.5" />}
+        <button type="button" className={cx("icon-btn", className)} aria-label={label} title={label} {...props}>
             {children}
         </button>
     );
 }
 
-// ── Form controls ─────────────────────────────────────────────────────────────
-
-export function Field({ label, htmlFor, hint, error, required, children }) {
+// The centre of a screen with nothing else on it: empty, error, not installed.
+export function Notice({ icon, title, children, action }) {
     return (
-        <label htmlFor={htmlFor} className="block">
-            {label && (
-                <span className="mb-1 block text-sm font-medium text-gray-700">
-                    {label}
-                    {required && <span className="ml-0.5 text-red-500">*</span>}
-                </span>
-            )}
-            {children}
-            {error ? (
-                <span className="mt-1 block text-xs text-red-600">{error}</span>
-            ) : (
-                hint && (
-                    <span className="mt-1 block text-xs text-gray-400">{hint}</span>
-                )
-            )}
-        </label>
+        <div className="mx-auto flex max-w-xs animate-fade-in flex-col items-center px-6 py-10 text-center">
+            {icon && <div className="mb-4">{icon}</div>}
+            <h2 className="text-[15px] font-semibold">{title}</h2>
+            {children && <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{children}</p>}
+            {action && <div className="mt-4">{action}</div>}
+        </div>
     );
 }
 
-const CONTROL =
-    "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 shadow-sm focus:border-wood-500 focus:outline-none focus:ring-1 focus:ring-wood-500 disabled:bg-gray-50 disabled:text-gray-500";
-
-export function Input({ className, ...props }) {
-    return <input className={cx(CONTROL, className)} {...props} />;
-}
-
-export function Textarea({ className, rows = 4, ...props }) {
-    return <textarea rows={rows} className={cx(CONTROL, className)} {...props} />;
-}
-
-export function Select({ className, children, ...props }) {
+export function ErrorNotice({ error, onRetry }) {
     return (
-        <select className={cx(CONTROL, "pr-8", className)} {...props}>
-            {children}
-        </select>
-    );
-}
-
-// ── Badges / stats ────────────────────────────────────────────────────────────
-
-const BADGE_TONE = {
-    gray: "bg-gray-100 text-gray-600",
-    blue: "bg-sky-100 text-sky-700",
-    green: "bg-emerald-100 text-emerald-700",
-    amber: "bg-amber-100 text-amber-700",
-    red: "bg-red-100 text-red-700",
-    indigo: "bg-indigo-100 text-indigo-700",
-};
-
-export function Badge({ tone = "gray", children, className }) {
-    return (
-        <span
-            className={cx(
-                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                BADGE_TONE[tone] || BADGE_TONE.gray,
-                className,
-            )}
+        <Notice
+            icon={<CircleAlert className="h-6 w-6 text-red-600" aria-hidden="true" />}
+            title="That didn't load"
+            action={onRetry && <Button onClick={onRetry}>Try again</Button>}
         >
-            {children}
-        </span>
+            {error?.message}
+        </Notice>
     );
 }
 
-export function Stat({ label, value, hint, tone }) {
+export function Confirm({ open, title, children, confirmLabel, busy, onConfirm, onClose }) {
+    const cancel = useRef(null);
+    useEffect(() => {
+        if (!open) return undefined;
+        cancel.current?.focus();
+        const onKey = (e) => e.key === "Escape" && onClose();
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
+    if (!open) return null;
+    return createPortal(
+        <div className="fixed inset-0 z-40 flex animate-fade-in items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+            <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-sm animate-pop-in rounded-xl bg-white p-5 shadow-xl">
+                <h2 id="confirm-title" className="text-[15px] font-semibold">{title}</h2>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{children}</p>
+                <div className="mt-5 flex justify-end gap-2">
+                    <button ref={cancel} type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+                    <Button variant="danger" busy={busy} onClick={onConfirm}>{confirmLabel}</Button>
+                </div>
+            </div>
+        </div>,
+        document.body,
+    );
+}
+
+const Toasts = createContext(() => {});
+export const useToast = () => useContext(Toasts);
+
+export function ToastProvider({ children }) {
+    const [toast, setToast] = useState(null);
+    const show = useCallback((text, tone = "ok") => setToast({ text, tone, id: Date.now() }), []);
+    useEffect(() => {
+        if (!toast) return undefined;
+        const t = setTimeout(() => setToast(null), toast.tone === "error" ? 6000 : 3000);
+        return () => clearTimeout(t);
+    }, [toast]);
     return (
-        <Card className="px-4 py-3.5">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                {label}
-            </p>
-            <p
-                className={cx(
-                    "mt-1 text-2xl font-semibold",
-                    tone === "red"
-                        ? "text-red-600"
-                        : tone === "amber"
-                          ? "text-amber-600"
-                          : "text-gray-900",
+        <Toasts.Provider value={show}>
+            {children}
+            <div className="pointer-events-none fixed inset-x-0 bottom-[max(20px,env(safe-area-inset-bottom))] z-50 flex justify-center px-4" aria-live="polite">
+                {toast && (
+                    <p key={toast.id} className="flex max-w-sm animate-fade-up items-center gap-2 rounded-lg bg-ink px-3.5 py-2.5 text-[13px] font-medium text-white shadow-lg">
+                        {toast.tone === "error" && <CircleAlert className="h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />}
+                        {toast.text}
+                    </p>
                 )}
-            >
-                {value}
-            </p>
-            {hint && <p className="mt-0.5 text-xs text-gray-400">{hint}</p>}
-        </Card>
-    );
-}
-
-export function Spinner({ className }) {
-    return (
-        <svg
-            className={cx("animate-spin text-current", className || "h-4 w-4")}
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-        >
-            <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-            />
-            <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
-            />
-        </svg>
+            </div>
+        </Toasts.Provider>
     );
 }

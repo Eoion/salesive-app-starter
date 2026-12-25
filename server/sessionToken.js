@@ -4,7 +4,7 @@ import { config } from "./config.js";
 // ── Salesive session tokens ─────────────────────────────────────────────────────
 //
 // Inside the dashboard your front end calls getSessionToken() (client/src/lib/
-// permissions.js) and sends the result as `Authorization: Bearer <token>`. It is a
+// bridge.js) and sends the result as `Authorization: Bearer <token>`. It is a
 // 60 second JWT, signed ES256 by Salesive, that says which store (`dest`) and which
 // signed in user (`sub`) is using your app right now. Unlike ?shop= in the launch
 // URL, nobody can forge it.

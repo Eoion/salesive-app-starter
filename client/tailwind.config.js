@@ -1,38 +1,33 @@
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** @type {import('tailwindcss').Config} */
+// The look of the Salesive dashboard, so the app feels like part of it.
 export default {
-    // Absolute, because Tailwind resolves content globs against the working directory
-    // (the repo root, where npm runs), not against this file. Relative globs would
-    // match nothing and emit a stylesheet with no utilities in it.
-    content: [
-        path.join(__dirname, "index.html"),
-        path.join(__dirname, "src/**/*.{js,jsx}"),
-    ],
+    content: [path.join(here, "index.html"), path.join(here, "src/**/*.{js,jsx}")],
     theme: {
         extend: {
             colors: {
-                // Warm walnut / wood palette — the notes app's theme.
-                wood: {
-                    50: "#FBF5EC", // parchment
-                    100: "#F1E5D2",
-                    200: "#E0C9A6",
-                    300: "#CBA878",
-                    400: "#B08A55",
-                    500: "#946C3B",
-                    600: "#7A5230", // primary (white text passes AA)
-                    700: "#5F4025",
-                    800: "#48301C",
-                    900: "#332114",
-                },
+                ink: { DEFAULT: "#0B1220", 2: "#475569", 3: "#64748B" },
+                line: "#E2E8F0",
+                soft: { DEFAULT: "#F8FAFC", 2: "#F1F5F9" },
+                brand: { DEFAULT: "#0D65D9", soft: "#EAF2FD", dark: "#0A52B3" },
             },
             fontFamily: {
-                // A warmer serif for headings gives the "notebook" feel; falls
-                // back to the system serif stack so no web font is required.
-                serif: ["Georgia", "Cambria", "'Times New Roman'", "serif"],
+                sans: ["Inter Variable", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"],
+            },
+            keyframes: {
+                "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+                "fade-up": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
+                "slide-in": { from: { opacity: "0", transform: "translateX(16px)" }, to: { opacity: "1", transform: "none" } },
+                "pop-in": { from: { opacity: "0", transform: "scale(.96)" }, to: { opacity: "1", transform: "none" } },
+            },
+            animation: {
+                "fade-in": "fade-in 160ms ease-out both",
+                "fade-up": "fade-up 220ms cubic-bezier(.22,1,.36,1) both",
+                "slide-in": "slide-in 240ms cubic-bezier(.22,1,.36,1) both",
+                "pop-in": "pop-in 180ms cubic-bezier(.22,1,.36,1) both",
             },
         },
     },

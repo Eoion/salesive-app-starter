@@ -7,7 +7,7 @@ process.env.SALESIVE_CLIENT_ID = "app_mine";
 process.env.SALESIVE_API_BASE = "https://api.salesive.test";
 
 const { verifySessionToken, __setJwksFetcher } = await import("../server/sessionToken.js");
-const { requireSessionToken } = await import("../server/middleware/requireSessionToken.js");
+const { requireSession } = await import("../server/middleware/requireSession.js");
 
 // A stand in for Salesive: a P-256 key, its JWKS, and a signer shaped like the API's.
 const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
@@ -100,7 +100,7 @@ const run = async (headers) => {
         json(b) { this.body = b; return this; },
     };
     let nextCalled = false;
-    await requireSessionToken(req, res, () => { nextCalled = true; });
+    await requireSession(req, res, () => { nextCalled = true; });
     return { req, res, nextCalled };
 };
 

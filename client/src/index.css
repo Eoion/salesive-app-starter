@@ -2,163 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide scrollbars on mobile (< md / 768px) while keeping scroll functional — the
-   panes still scroll by touch, just without a visible bar. Desktop keeps its
-   scrollbars so the notes list is obviously scrollable with a mouse. */
-@media (max-width: 767.98px) {
-    * {
-        scrollbar-width: none; /* Firefox */
-        -ms-overflow-style: none; /* legacy Edge/IE */
+@layer base {
+    html,
+    body,
+    #root {
+        height: 100%;
     }
-    *::-webkit-scrollbar {
-        display: none; /* Chrome / Safari / Edge */
+    body {
+        @apply bg-white text-sm text-ink antialiased;
+        -webkit-tap-highlight-color: transparent;
     }
-}
-
-/* Splash entrance — a gentle fade + rise. Elements stagger via inline
-   animation-delay. `both` keeps them hidden until their delay elapses. */
-@keyframes splash-rise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
+    :focus-visible {
+        @apply outline-none ring-2 ring-brand/40 ring-offset-1;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    [hidden] {
+        display: none !important;
     }
 }
 
-.animate-splash {
-    animation: splash-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+@layer components {
+    .btn {
+        @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply btn bg-ink text-white hover:bg-slate-800;
+    }
+    .btn-secondary {
+        @apply btn border border-line bg-white font-medium text-ink hover:bg-soft;
+    }
+    .btn-danger {
+        @apply btn bg-red-600 text-white hover:bg-red-700;
+    }
+    .icon-btn {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-soft-2 hover:text-ink disabled:pointer-events-none disabled:opacity-40;
+    }
+    /* 16px on phones: iOS zooms the page into a smaller input. */
+    .input {
+        @apply h-10 w-full rounded-lg border border-line bg-white px-3 text-base outline-none transition-[border-color,box-shadow] placeholder:text-ink-3 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:h-9 sm:text-sm;
+    }
+    textarea.input {
+        @apply h-auto py-2 leading-relaxed sm:h-auto;
+    }
+    .list {
+        @apply overflow-hidden rounded-xl border border-line bg-white;
+    }
+    .list > * + * {
+        @apply border-t border-line;
+    }
+    .skeleton {
+        @apply animate-pulse rounded-md bg-soft-2;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animate-splash {
-        animation: none;
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
     }
 }
 
-/* Warm parchment surface — the app's page background. A faint dotted grain
-   gives it a paper feel without hurting text contrast. */
-.parchment {
-    background-color: #fbf5ec;
-    background-image: radial-gradient(
-        rgba(122, 82, 48, 0.05) 1px,
-        transparent 1.5px
-    );
-    background-size: 16px 16px;
+/* The text of a note. The cursor shows the focus here; a ring around the page would not help. */
+.note:focus-visible {
+    @apply ring-0 ring-offset-0;
 }
-
-/* Note body typography. A compact, warm "prose" — enough to make headings,
-   lists, code and quotes read well without the Typography plugin. Applied to the
-   TipTap editor content (src/components/NoteEditor.jsx). */
-.note-prose {
-    color: #3f342a;
-    font-size: 0.925rem;
-    line-height: 1.65;
-    overflow-wrap: anywhere;
+.note > * + * {
+    margin-top: 0.75rem;
 }
-.note-prose > :first-child { margin-top: 0; }
-.note-prose > :last-child { margin-bottom: 0; }
-.note-prose p { margin: 0.6em 0; }
-.note-prose h1,
-.note-prose h2,
-.note-prose h3,
-.note-prose h4 {
-    color: #332114;
-    font-weight: 700;
-    line-height: 1.25;
-    margin: 1.1em 0 0.5em;
+.note {
+    @apply text-[15px] leading-relaxed;
 }
-.note-prose h1 { font-size: 1.4em; }
-.note-prose h2 { font-size: 1.22em; }
-.note-prose h3 { font-size: 1.08em; }
-.note-prose a {
-    color: #5f4025;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+.note h1,
+.note h2,
+.note h3 {
+    @apply mt-6 text-base font-semibold;
 }
-.note-prose a:hover { color: #48301c; }
-.note-prose strong { color: #332114; font-weight: 700; }
-.note-prose ul,
-.note-prose ol { margin: 0.6em 0; padding-left: 1.4em; }
-.note-prose ul { list-style: disc; }
-.note-prose ol { list-style: decimal; }
-.note-prose li { margin: 0.25em 0; }
-.note-prose blockquote {
-    margin: 0.8em 0;
-    padding: 0.2em 0 0.2em 1em;
-    border-left: 3px solid #cba878;
-    color: #6b5b48;
-    font-style: italic;
+.note ul {
+    @apply list-disc pl-5;
 }
-.note-prose code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.86em;
-    background: #f1e5d2;
-    color: #5f4025;
-    padding: 0.15em 0.4em;
-    border-radius: 4px;
+.note ol {
+    @apply list-decimal pl-5;
 }
-.note-prose pre {
-    margin: 0.8em 0;
-    padding: 0.85em 1em;
-    background: #332114;
-    color: #f1e5d2;
-    border-radius: 10px;
-    overflow-x: auto;
+.note li + li {
+    margin-top: 0.25rem;
 }
-.note-prose pre code {
-    background: transparent;
-    color: inherit;
-    padding: 0;
-    font-size: 0.85em;
+.note a {
+    @apply text-brand underline underline-offset-2;
 }
-.note-prose hr { margin: 1.2em 0; border: 0; border-top: 1px solid #e0c9a6; }
-.note-prose img { max-width: 100%; height: auto; border-radius: 8px; margin: 0.6em 0; }
-.note-prose table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0.8em 0;
-    font-size: 0.9em;
-    display: block;
-    overflow-x: auto;
+.note blockquote {
+    @apply border-l-2 border-line pl-3 text-ink-2;
 }
-.note-prose th,
-.note-prose td { border: 1px solid #e0c9a6; padding: 0.45em 0.7em; text-align: left; }
-.note-prose th { background: #faf1e2; font-weight: 600; }
-.note-prose input[type="checkbox"] { margin-right: 0.4em; }
-
-/* TipTap / ProseMirror editor (the note WYSIWYG). Content typography comes from
-   .note-prose above; these add the caret, focus and empty-placeholder behaviour.
-   See src/components/NoteEditor.jsx. */
-.ProseMirror { caret-color: #7a5230; }
-.ProseMirror:focus { outline: none; }
-.ProseMirror a { cursor: pointer; }
-.ProseMirror p.is-editor-empty:first-child::before {
+.note code {
+    @apply rounded bg-soft-2 px-1 py-0.5 text-[13px];
+}
+.note pre {
+    @apply overflow-x-auto rounded-lg bg-soft-2 p-3;
+}
+.note pre code {
+    @apply bg-transparent p-0;
+}
+.note hr {
+    @apply border-line;
+}
+.note p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-ink-3;
     content: attr(data-placeholder);
-    color: #b8ab97;
-    float: left;
-    height: 0;
-    pointer-events: none;
-}
-
-/* Walnut wood grain — a warm brown with fine, slightly-angled grain lines and a
-   soft top-light / bottom-shadow so a tile reads as a rounded plank. */
-.wood-grain {
-    background-color: #7a5230;
-    background-image: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.12),
-            rgba(0, 0, 0, 0.16)
-        ),
-        repeating-linear-gradient(
-            93deg,
-            rgba(0, 0, 0, 0) 0px,
-            rgba(0, 0, 0, 0.06) 2px,
-            rgba(255, 255, 255, 0.04) 3px,
-            rgba(0, 0, 0, 0) 6px,
-            rgba(0, 0, 0, 0.05) 10px,
-            rgba(255, 255, 255, 0.03) 12px
-        );
 }
